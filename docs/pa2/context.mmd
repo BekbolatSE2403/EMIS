@@ -1,0 +1,6 @@
+flowchart TB
+ owner["Owner"] -->|"manage, consent, revoke"| emis["EMIS"]
+ helper["Helper with QR/NFC URL"] -->|"public read"| emis
+ emis -->|"selected self-reported summary"| helper
+ emis -. "target only" .-> mail["Email provider"]
+ supervisor["Supervisor"] -. "reviews evidence" .-> emis

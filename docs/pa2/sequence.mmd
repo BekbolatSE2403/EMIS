@@ -1,0 +1,17 @@
+sequenceDiagram
+ participant O as Owner
+ participant API as Go API
+ participant S as Store
+ participant H as Helper
+ O->>API: Session + CSRF: save selected fields
+ API->>S: Check owner, version and consent
+ O->>API: Publish then issue link
+ API->>S: Store token digest; invalidate old link
+ API-->>O: Raw URL once
+ H->>API: GET with public token
+ API->>S: Check active/publication and filter
+ API-->>H: Approved fields only
+ O->>API: Revoke with session + CSRF
+ API->>S: Invalidate link atomically
+ H->>API: GET old token
+ API-->>H: Neutral 404

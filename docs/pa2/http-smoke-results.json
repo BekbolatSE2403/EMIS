@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-27",
+  "transport": "real loopback HTTP; no browser automation",
+  "checks": [
+    [
+      "HTML served",
+      true
+    ],
+    [
+      "Login over HTTP",
+      true
+    ],
+    [
+      "Filtered public response",
+      true
+    ],
+    [
+      "QR PNG over HTTP",
+      true
+    ],
+    [
+      "Revocation over HTTP",
+      true
+    ]
+  ]
+}
