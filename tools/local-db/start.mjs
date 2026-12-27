@@ -1,0 +1,11 @@
+import { PGlite } from '@electric-sql/pglite';
+import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
+import { mkdir } from 'node:fs/promises';
+const directory = process.env.EMIS_DB_DIRECTORY || '../../.local/pglite';
+await mkdir(directory, {recursive:true});
+const db = await PGlite.create(directory);
+const server = new PGLiteSocketServer({db, host:'127.0.0.1', port:Number(process.env.EMIS_DB_PORT || 55432), maxConnections:50});
+await server.start();
+console.log('Synthetic-data PostgreSQL WASM socket ready on loopback. This is not a native multiconnection PostgreSQL service.');
+for (const signal of ['SIGINT','SIGTERM']) process.on(signal, async()=>{await server.stop();await db.close();process.exit(0)});
+await new Promise(()=>{});

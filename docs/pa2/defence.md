@@ -1,5 +1,9 @@
-# Defence guide (approximately 6 minutes total)
-Shugyla: Explain the SRS: owners manage their own data; helpers see selected fields. Show priorities and how F12 maps to the leakage test. Explain R1 probability/cost estimate; those are planning assumptions, not real losses. Explain outstanding supervisor applicability review.
-Bekbolat: Explain the prior static frontend and unmerged Go server. Show context/component diagram, owner/public separation and demo UI. Log in, save synthetic allergy public and medication private, preview/publish, issue QR, open public page, revoke, refresh to 404. The experimental UI is Go-served HTML; integration into Next.js is planned. Show actual test output and explain no database/device result is claimed.
-Olzhas: Explain modular monolith, sessions versus JWT, random identifiers and digest storage. Show Go source/tests, optimistic locking and atomic rotation. Explain memory adapter limitation, nine-table PostgreSQL target, and upcoming work.
-Questions: Why no public name/blood type? Conservative PA2 disclosure. Is a copied link safe? Anyone with the active link can read chosen fields; revocation cannot erase copies. Is PoC production ready? No: memory, synthetic seed users, no email/DB/deletion/backup implementation. Why fewer than 40 tasks? PA2 asks for riskiest-component evidence and beginning of a thin slice; remaining tasks are planned. Who wrote the new work? AI-assisted preparation, human contribution review required.
+# PA2 demonstration and speaking roles
+
+Shugyla: Explain the privacy problem, stakeholders, scope, SRS priorities and risks. Show requirements.csv and risk-register.csv; distinguish measured results from future targets.
+
+Bekbolat: Explain the previous static page and current Next.js/API integration. Login, save public allergy/private medication, consent, publish, issue QR, open emergency page, revoke and refresh. Show actual screenshots and build/lint output. Explain that QR encodes the same URL planned for NFC; physical NFC has not been tested.
+
+Olzhas: Explain Go policy engine, sessions/CSRF, Argon2id, hashed links, optimistic versions and persistence transaction. Show 21 tests and target SQL constraints. Runtime uses a single JSONB snapshot; final nine-table handlers are still future work. PGlite is a disk-backed PostgreSQL WASM engine, not proof of native PostgreSQL concurrency.
+
+Questions: Who can open the summary? Anyone with the active URL, only owner-selected fields. Does revocation erase copies? No, it prevents future server reads. Is this production ready? No, synthetic accounts, local HTTP, missing account/recovery/audit/deletion/backup and evaluation. Who wrote these changes? AI-assisted preparation; each teammate must review and explain their actual contribution.

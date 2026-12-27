@@ -2,80 +2,73 @@
 
 Design and Development of a Privacy-Aware QR/NFC-Based Emergency Medical Information System (EMIS).
 
-EMIS is a university diploma project exploring access to a deliberately limited, owner-approved emergency summary through a QR/NFC URL. Medical details are self-reported and cannot replace professional assessment.
+## PA2 integrated prototype — 27 December 2026
 
-## Current implementation
+The Next.js owner workspace now calls the Go API through same-origin rewrites. Owners save private-default fields, preview/publish a selected summary, create a QR URL and revoke it. Anonymous readers receive only the server-filtered projection. Passwords use Argon2id; session, CSRF and link secrets are stored as digests. Synthetic accounts only; this is not a clinical service.
 
-Reviewed 2 November 2026. A Next.js emergency-profile prototype and design/planning documents exist. The page uses fixed demonstration data. A QR/NFC badge is not evidence of scanning functionality.
-
-| Component | Status |
+| Component | Actual status |
 |---|---|
-| Next.js emergency profile | Static UI implemented; check results separately |
-| Figma concepts | Prepared; consistency and source review pending |
-| Spring Boot API and PostgreSQL | Planned; no runnable backend in this repository |
-| Owner authentication, editing and visibility controls | Planned |
-| QR generation, NFC provisioning and link revocation | Planned |
-| Integrated security, device and usability evaluation | Not yet conducted |
+| Frontend | Integrated Next.js/React/TypeScript; owner controls and dynamic emergency page |
+| Backend | Runnable Go API, authorization, session expiry, CSRF/Origin, consent, versions, local QR, revocation |
+| Persistence | Transactional PostgreSQL JSONB snapshot adapter; final normalized schema not yet used by handlers |
+| Local database | PGlite PostgreSQL WASM, disk-backed via loopback socket; native PostgreSQL CI configured |
+| Tests | 19 policy tests and 2 database integration tests; logs in docs/pa2 |
+| Remaining | Registration/email/recovery, structured contacts/consent history, audit/deletion jobs, device/load/usability evaluation |
 
-## Technology choices
+## Run locally
 
-- Frontend: Next.js, React, TypeScript and Tailwind CSS, implemented prototype.
-- Backend: Java, Spring Boot and Maven, proposed selection.
-- Database: PostgreSQL, proposed selection.
-- Design: Figma. Version control: GitHub. Tracking: YouTrack.
+Requirements: Node 24, npm and Go 1.25 or later. Use three terminals from this repository. The local database has no authentication boundary: bind only to loopback and use fictional data.
 
-## Run the frontend
+Terminal 1 (database):
+```sh
+cd tools/local-db
+npm ci
+npm start
+```
 
+Terminal 2 (API):
+```sh
+cd backend
+export DATABASE_URL='postgres://postgres@127.0.0.1:55432/postgres?sslmode=disable'
+export EMIS_PUBLIC_ORIGIN='http://localhost:3000'
+# Choose a local synthetic demo password, at least 15 characters; keep it out of Git.
+read -s EMIS_DEMO_PASSWORD
+export EMIS_DEMO_PASSWORD
+go run ./cmd/api
+```
+
+Terminal 3 (frontend):
 ```sh
 cd frontend
 npm ci
-npm run dev
+npm run build
+npm run start -- --hostname 127.0.0.1
 ```
+Open http://localhost:3000 and log in as `owner-a@example.test` or `owner-b@example.test` using your local demo password. The original password remains in the database after restart; changing the environment does not reset an existing account. Use the same hostname (localhost) for the browser and EMIS_PUBLIC_ORIGIN.
 
-Open http://localhost:3000. For local checks, run `npm run lint` and `npm run build`. See [frontend notes](frontend/README.md) for limitations. No backend or database setup is required for the static demo. Check results must include the tested revision and environment; a successful build does not verify the planned system.
+Save an allergy with Public selected and a medication with Public clear; confirm consent; publish; create QR; open emergency view. Revoke in the owner tab, then reload the public tab. Existing copied information cannot be recalled. A localhost QR does not work from a different phone. NFC card writing is not implemented.
 
-## Documentation
+## Verify
 
-Start with the [documentation index](docs/README.md). Initial planning feedback is received; follow-up review of the revised design is pending. See the [supervisor feedback record](docs/supervisor-feedback.md) and [comment-to-revision matrix](docs/feedback-response-matrix.md).
+Use a separate disposable database instance for tests (for example `EMIS_DB_PORT=55433 EMIS_DB_DIRECTORY=../../.local/test-db npm start` in tools/local-db). Never point tests at the live demonstration database. PGlite multiplexes clients into one underlying session; separate test and demo processes are required. The adapter uses one connection and simple protocol for local compatibility.
 
-- [Architecture and user flows](docs/architecture.md)
-- [Architecture decisions](docs/decisions.md)
-- [Privacy and security](docs/privacy-and-security.md)
-- [Threat model](docs/threat-model.md)
-- [Database model](docs/data-model.md)
-- [API contract](docs/api-contract.md)
-- [Verification plan](docs/verification.md)
+```sh
+cd backend
+EMIS_TEST_DATABASE_URL='postgres://postgres@127.0.0.1:55433/postgres?sslmode=disable' go test -race -count=1 -v ./...
+go vet ./...
+# In frontend:
+npm run lint
+npm run build
+npm audit --omit=dev
+```
+Database tests skip when the environment variable is absent. GitHub Actions adds a native PostgreSQL 16 service; configured CI is not evidence of a successful remote run. See [actual integrated evidence](docs/pa2/implementation-evidence.md).
 
-- [Canonical requirements](docs/EMIS_Requirements_Specification.md)
-- [Legacy requirement ID migration](docs/requirements.md)
-- [Project proposal and scope](docs/EMIS_Project_Proposal_and_Scope.md)
-- [Technology comparison](docs/EMIS_Technology_Comparison.md)
-- [Consolidated report](docs/EMIS_main_report.docx)
-- [Backend plan](backend/Olzhas_Backend_README.md)
-- [Design handoff and unresolved checks](designs/EMIS_UI_UX_Design_Guidelines.md)
-- [Survey verification status](docs/research/survey-methodology.md)
-- [Implementation status and review assignments](docs/traceability.md)
+## PA2 documents
 
-The report incorporates the team's 31-submission survey summary. Consent, eligibility, collection dates and final analysis denominators remain pending verification. Historical mockup screenshots and tracker statuses are not current test evidence. Keep response-level personal data and secrets outside this public repository.
+[Requirements](docs/pa2/requirements.csv), [backlog](docs/pa2/backlog.csv), [risks](docs/pa2/risk-register.csv), [decisions](docs/pa2/decisions.md), [standards](docs/pa2/standards.md), [evaluation](docs/pa2/evaluation.md), [AI log](docs/pa2/ai-log.md). Earlier docs elsewhere in docs/ describe the previous Java/static baseline and must not be used as the current implementation specification. PA2 follows Olzhas's supplied Go backend draft, with experimental deviations recorded.
 
-## Team
+## Team and links
 
-| Contributor | Responsibility |
-|---|---|
-| Bekbolat Yergaliuly | Frontend development and coordination |
-| Olzhas Omerzak Zhunisbekuly | Backend architecture and development |
-| Shugyla Akhit Zhasulankyzy | UI/UX design and QA |
+Bekbolat Yergaliuly — frontend/integration; Olzhas Omerzak Zhunisbekuly — backend; Shugyla Akhit Zhasulankyzy — UI/UX and QA. Group SE-2403. Supervisor: Yespenbetova Dana Altynbekqyzy. These are assigned responsibilities; new changes in this branch are AI-assisted and require human review before claiming individual credit.
 
-Supervisor: Yespenbetova Dana Altynbekqyzy.
-
-## Project links
-
-- [GitHub repository](https://github.com/BekbolatSE2403/EMIS)
-- [YouTrack board](https://emergency-medical-system.youtrack.cloud/projects/EMIS/agiles/204-1/current)
-- [Figma source](https://www.figma.com/design/SDg61cKTrjUKzSXLRnfvmr/Untitled?node-id=2-1837)
-
-Figma and YouTrack links were recovered from supplied documents; current access and issue state require verification.
-
-## Next steps
-
-Review the documented requirements, public-field rules, privacy/threat model, schema and security/API baseline with the team and supervisor before implementation. Then initialize the backend/database, implement owner workflows and public filtering, integrate QR/revocation, and collect actual test evidence. NFC is a Should requirement and first-aid resources are Could scope in the canonical specification.
+[GitHub](https://github.com/BekbolatSE2403/EMIS) · [YouTrack](https://emergency-medical-system.youtrack.cloud/projects/EMIS/agiles/204-1/current)
