@@ -1,0 +1,7 @@
+flowchart TB
+ owner["Owner: control disclosure"] --> ui["Next.js UI (target); local HTML UI (PoC)"]
+ helper["Helper: limited emergency view"] --> ui
+ ui --> api["Go API: session and CSRF boundary"]
+ api --> service["Profile, consent and identifier policies"]
+ service --> memory["PoC: synchronized memory adapter"]
+ service -. "planned persistence" .-> db["PostgreSQL: private database"]

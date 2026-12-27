@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "base_commit": "6cf502ae2cce9b9f9a0eeec68ed549c6a9b8c86b",
+  "toolchain": "go1.25.5 darwin/amd64",
+  "tests": "19 pass; race detector; live HTTP 5 checks",
+  "go_vet": "exit 0; no diagnostics",
+  "browser_visual_test": "not executed",
+  "database_integration": "not executed",
+  "source_hashes": {
+    "pa2-poc/go.mod": "52b3245824402d3120d3bfcb573abba031a8b50576d7acba1c826fb7838c7750",
+    "pa2-poc/index.html": "44af4de687a9f3ae2a9d99d778df3fc86975e8a210de1afed5cdd084152fad0a",
+    "pa2-poc/go.sum": "950764f331a64365185d24d2f6a7a419a3d77785c36657cef9c728b553262de5",
+    "pa2-poc/README.md": "9f4917bfbdf201e7d0e6a49d069367ee703f7cbd6c4434f9648b4c79be439465",
+    "pa2-poc/main.go": "672715e6852152cdfbaa6dab454dd044c70707baba244e2a43cf2b81932ce41c",
+    "pa2-poc/app.js": "f0c57d195d38e55c40e1d6dc1df19af14c42c2522ad7ee5a875152153a13250b",
+    "pa2-poc/main_test.go": "dee035e030afe3bd7a67e04aa29d3cf91934a5079e7e712d3ecfaca725a1aa50"
+  }
+}
