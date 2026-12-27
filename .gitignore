@@ -13,3 +13,7 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+# Synthetic local database, credentials and compiled binaries
+.local/
+backend/emis-api
