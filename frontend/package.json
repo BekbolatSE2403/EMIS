@@ -18,9 +18,14 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10.17.0",
+    "eslint": "9.39.5",
     "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "semver@^6": "6.3.2",
+    "semver@^7": "7.8.6"
   }
 }

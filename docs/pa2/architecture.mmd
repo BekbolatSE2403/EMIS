@@ -1,7 +1,7 @@
 flowchart TB
- owner["Owner: control disclosure"] --> ui["Next.js UI (target); local HTML UI (PoC)"]
- helper["Helper: limited emergency view"] --> ui
- ui --> api["Go API: session and CSRF boundary"]
- api --> service["Profile, consent and identifier policies"]
- service --> memory["PoC: synchronized memory adapter"]
- service -. "planned persistence" .-> db["PostgreSQL: private database"]
+ owner["Owner browser"] --> ui["Next.js UI and same-origin proxy"]
+ helper["Anonymous helper browser"] --> ui
+ ui -->|"JSON HTTP API, cookie + CSRF for owner"| api["Go policy engine"]
+ api -->|"transaction: load, validate, save, commit"| store["PGStore JSONB snapshot adapter"]
+ store --> db["Disk-backed PGlite PostgreSQL WASM"]
+ store -. "future production verification" .-> native["Native PostgreSQL, normalized repositories"]

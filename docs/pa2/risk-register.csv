@@ -1,7 +1,7 @@
 ID,Risk,Probability 0-1,Impact 1-5,Owner proposed,Cost impact KZT estimate,Expected cost KZT,Response,Status
 R1,Private data exposed,0.3,5,Olzhas,80000,24000,"Dedicated public DTO, default private, negative tests","Open; planning estimate, no expenditure"
-R2,Integration delay,0.6,4,Bekbolat,15000,9000,Freeze JSON contract; integrate thin path first,"Open; planning estimate, no expenditure"
-R3,Database setup unavailable,0.5,4,Olzhas,20000,10000,Memory PoC labelled; prioritize real pgx adapter next,"Open; planning estimate, no expenditure"
+R2,Integration delay,0.6,4,Bekbolat,15000,9000,Integrated path demonstrated; freeze contract and reserve regression time,Reduced by local integration; residual deployment risk
+R3,Database setup unavailable,0.5,4,Olzhas,20000,10000,Disk-backed PGlite used after native sandbox block; validate native PG separately,Occurred locally; residual native-DB risk
 R4,Third-party email fails/costs,0.35,3,Olzhas,10000,3500,Local SMTP test sink; cap provider spending,"Open; planning estimate, no expenditure"
 R5,NFC/phone unavailable,0.4,3,Bekbolat,8000,3200,"QR first; borrow hardware, record deferral","Open; planning estimate, no expenditure"
 R6,Schedule overrun,0.65,5,Bekbolat,20000,13000,Must/Should backlog; drop monitoring before core security,"Open; planning estimate, no expenditure"
@@ -9,3 +9,4 @@ R7,Hosting/FX unexpected cost,0.3,3,Olzhas,15000,4500,Local demo; estimate provi
 R8,Deletion/restore resurrects data,0.2,5,Olzhas,100000,20000,Offline restore plus deletion ledger replay; no patient deployment,"Open; planning estimate, no expenditure"
 R9,Missing approval/evidence,0.4,4,Shugyla,5000,2000,Review checklist; supervisor records actual review,"Open; planning estimate, no expenditure"
 R10,Participant recruitment fails,0.5,2,Shugyla,5000,2500,Use engineering tests now; recruit only with consent,"Open; planning estimate, no expenditure"
+R11,Vulnerable development dependency,0.4,4,Bekbolat,10000,4000,Review compatible patches; preserve audit output; defer major overrides,See final dependency audit

@@ -1,48 +1,48 @@
 ?   	github.com/BekbolatSE2403/EMIS/backend/cmd/api	[no test files]
 === RUN   TestPublicFiltering
---- PASS: TestPublicFiltering (0.39s)
+--- PASS: TestPublicFiltering (0.50s)
 === RUN   TestOwnerIsolation
---- PASS: TestOwnerIsolation (0.36s)
+--- PASS: TestOwnerIsolation (0.50s)
 === RUN   TestAnonymousWriteDenied
---- PASS: TestAnonymousWriteDenied (0.52s)
+--- PASS: TestAnonymousWriteDenied (0.42s)
 === RUN   TestCSRFAndOrigin
---- PASS: TestCSRFAndOrigin (0.37s)
+--- PASS: TestCSRFAndOrigin (0.39s)
 === RUN   TestRevocation
---- PASS: TestRevocation (0.36s)
+--- PASS: TestRevocation (0.40s)
 === RUN   TestRotation
---- PASS: TestRotation (0.36s)
+--- PASS: TestRotation (0.40s)
 === RUN   TestConsentAndVersion
---- PASS: TestConsentAndVersion (0.36s)
+--- PASS: TestConsentAndVersion (0.40s)
 === RUN   TestEmptyAndWithdrawal
---- PASS: TestEmptyAndWithdrawal (0.36s)
+--- PASS: TestEmptyAndWithdrawal (0.40s)
 === RUN   TestExpiryAndLogout
---- PASS: TestExpiryAndLogout (0.36s)
+--- PASS: TestExpiryAndLogout (0.41s)
 === RUN   TestAbsoluteExpiry
---- PASS: TestAbsoluteExpiry (0.36s)
+--- PASS: TestAbsoluteExpiry (0.42s)
 === RUN   TestAllVisibilityCombinations
 --- PASS: TestAllVisibilityCombinations (0.00s)
 === RUN   TestConcurrentRotation
---- PASS: TestConcurrentRotation (0.36s)
+--- PASS: TestConcurrentRotation (0.39s)
 === RUN   TestPublicRateLimit
 --- PASS: TestPublicRateLimit (0.00s)
 === RUN   TestPrivateDefaultAndForbiddenField
---- PASS: TestPrivateDefaultAndForbiddenField (0.37s)
+--- PASS: TestPrivateDefaultAndForbiddenField (0.38s)
 === RUN   TestQRImage
---- PASS: TestQRImage (0.04s)
+--- PASS: TestQRImage (0.05s)
 === RUN   TestWrongPassword
---- PASS: TestWrongPassword (0.17s)
+--- PASS: TestWrongPassword (0.19s)
 === RUN   TestRecentAuthentication
---- PASS: TestRecentAuthentication (0.36s)
+--- PASS: TestRecentAuthentication (0.41s)
 === RUN   TestPreviewMatchesAndWithdraw
---- PASS: TestPreviewMatchesAndWithdraw (0.37s)
+--- PASS: TestPreviewMatchesAndWithdraw (0.41s)
 === RUN   TestContactPermission
---- PASS: TestContactPermission (0.36s)
+--- PASS: TestContactPermission (0.41s)
 === RUN   TestPostgresPersistenceAndRevocation
---- PASS: TestPostgresPersistenceAndRevocation (0.47s)
+--- PASS: TestPostgresPersistenceAndRevocation (0.90s)
 === RUN   TestTargetSchemaConstraints
     postgres_test.go:129: Nine-table target DDL executed; email and active-link constraints verified
---- PASS: TestTargetSchemaConstraints (0.22s)
+--- PASS: TestTargetSchemaConstraints (0.39s)
 PASS
-ok  	github.com/BekbolatSE2403/EMIS/backend/internal/emis	8.311s
+ok  	github.com/BekbolatSE2403/EMIS/backend/internal/emis	12.081s
 ?   	github.com/BekbolatSE2403/EMIS/backend/internal/platform/config	[no test files]
 ?   	github.com/BekbolatSE2403/EMIS/backend/internal/platform/httpserver	[no test files]

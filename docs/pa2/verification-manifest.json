@@ -1,0 +1,30 @@
+{
+  "recorded_at": "2026-12-27T23:02:32.066645+05:00",
+  "database_engine": "PGlite 0.6.4, socket 0.3.5, disk-backed, isolated test port 55433",
+  "source_baseline": "0149735 merged integrated MVP",
+  "test_result": {
+    "pass": 21,
+    "fail": 0,
+    "skip": 0
+  },
+  "audit_full": {
+    "info": 0,
+    "low": 0,
+    "moderate": 7,
+    "high": 0,
+    "critical": 0,
+    "total": 7
+  },
+  "audit_runtime": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "go": "go version go1.27.5 darwin/amd64",
+  "node": "v24.22.1",
+  "npm": "11.19.1",
+  "source": "01497353de092a33dd7a5141f93d9284eca1b5ba"
+}
