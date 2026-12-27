@@ -5,3 +5,11 @@ erDiagram
  MEDICAL_PROFILES ||--o{ EMERGENCY_CONTACTS : lists
  MEDICAL_PROFILES ||--o{ PUBLIC_IDENTIFIERS : issues
  USERS ||--o{ ACCOUNT_TOKENS : verifies
+ AUDIT_EVENTS {
+  uuid id PK
+  uuid user_id "logical reference"
+ }
+ DELETION_JOBS {
+  uuid id PK
+  uuid user_id "logical reference"
+ }

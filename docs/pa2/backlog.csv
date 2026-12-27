@@ -1,13 +1,13 @@
-ID,Requirements,Task,Proposed owner,Estimated focused person-hours,Evidence/status
-B01,"F03/04,NFR03/04",Auth/session/CSRF PoC,Olzhas,6,Done in PoC; production persistence pending
-B02,F09/10/12/15,Profile/filter/consent PoC,Olzhas,6,Done in PoC subset
-B03,F16/17/18,Identifier/public retrieval,Olzhas,4,Done in PoC subset
-B04,F09-18,Minimal browser integration/QR,Bekbolat,5,Local Go-served UI; Next.js integration pending
-B05,NFR01/02/09,Independent test review,Shugyla,4,Automation supplied; human review pending
-B06,F01/02/08,Email registration/recovery,Olzhas,10,Planned
-B07,"F09-20,NFR08",PostgreSQL adapter/migrations,Olzhas,12,DDL draft only
-B08,F19/20,Audit/deletion/worker,Olzhas,10,Planned
-B09,NFR10/11,Device/usability pilot,Shugyla,6,Planned
-B10,NFR06/07,Load/security regression,Olzhas + Shugyla,5,Rate-limit test supplied; load pending
-B11,All,SRS/ADRs/standards/risk report,Bekbolat + team,5,Prepared with AI assistance; review pending
-B12,All,Next.js integration/deployment,Bekbolat,10,Planned
+ID,Requirements,Task,Proposed owner,Estimated focused person-hours,Evidence/status,Priority,Remaining estimate hours
+B01,"F-03/04,NFR-03/04",Auth/session/CSRF PoC,Olzhas,6,Integrated; snapshot session persistence tested,Must,0
+B02,F-09/10/12/15,Profile/filter/consent PoC,Olzhas,6,Integrated subset; consent history pending,Must,2
+B03,F-16/17/18,Identifier/public retrieval,Olzhas,4,Integrated issuance/revocation/public read,Must,1
+B04,F-09-18,Minimal browser integration/QR,Bekbolat,5,Next.js owner and anonymous pages connected to Go; browser evidence,Must,0
+B05,NFR-01/02/09,Independent test review,Shugyla,4,Automation supplied; human review pending,Must,4
+B06,F-01/02/08,Email registration/recovery,Olzhas,10,Planned,Must,10
+B07,"F-09-20,NFR-08",PostgreSQL adapter/migrations,Olzhas,12,JSONB adapter tested; target DDL constraints tested; normalized handlers pending,Must,12
+B08,F-19/20,Audit/deletion/worker,Olzhas,10,Planned,Must,10
+B09,NFR-10/11,Device/usability pilot,Shugyla,6,Planned,Should,6
+B10,NFR-06/07,Load/security regression,Olzhas + Shugyla,5,Rate-limit test supplied; load pending,Should,5
+B11,All,SRS/ADRs/standards/risk report,Bekbolat + team,5,Prepared with AI assistance; review pending,Must,3
+B12,All,Next.js integration/deployment,Bekbolat,10,Local integration complete; production deployment planned,Should,4

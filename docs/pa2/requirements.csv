@@ -1,34 +1,34 @@
 ID,Requirement,Priority M=Must S=Should,Acceptance criterion,Test/evidence,Status
 F-01,Registration,M,Case-insensitive duplicate email is rejected; only password hash stored.,AT-01,Planned
 F-02,Email verification,S,Expired/reused confirmation token fails; valid token activates once.,AT-02,Planned
-F-03,Login/session,M,Valid synthetic account obtains independent session; wrong password fails.,TestWrongPassword/TestCSRFAndOrigin,PoC
-F-04,Logout,M,Current session fails after logout; other sessions remain independent.,TestExpiryAndLogout,PoC
+F-03,Login/session,M,Valid synthetic account obtains independent session; wrong password fails.,TestWrongPassword/TestCSRFAndOrigin,Integrated PA2
+F-04,Logout,M,Current session fails after logout; other sessions remain independent.,TestExpiryAndLogout,Integrated PA2
 F-05,Own account,S,GET /me returns only session owner without secrets.,AT-05,Planned
-F-06,Recent authentication,M,Sensitive publication/link issue requires login within 5 min.,AT-04,PoC; reauth endpoint pending
+F-06,Recent authentication,M,Sensitive publication/link issue requires login within 5 min.,TestRecentAuthentication,Integrated PA2; reauth endpoint pending
 F-07,Password change,S,Check current password; agreed session/link invalidation policy applied.,AT-10,Planned
 F-08,Recovery,S,30-min single-use reset; all sessions and public link invalidated.,AT-02/10,Planned
-F-09,Create profile,M,First save version 0 creates exactly one profile for owner.,TestPrivateDefaultAndForbiddenField,PoC
-F-10,Own profile update,M,Only session owner; stale version returns 409.,TestOwnerIsolation/TestConsentAndVersion,PoC
-F-11,Profile storage,M,Store approved medical fields; public name/blood-type disabled for PA2.,TestPrivateDefaultAndForbiddenField,PoC subset
-F-12,Visibility,M,Private default; forbidden values absent in public response.,TestAllVisibilityCombinations/TestPublicFiltering,PoC
-F-13,Contact permission,M,Contact made public only after explicit third-party permission confirmation.,TestContactPermission,PoC single contact; structured contact model pending
-F-14,Preview,M,Preview uses the same public projection as emergency retrieval.,TestPreviewMatchesAndWithdraw,PoC
-F-15,Publication consent,M,No publication without explicit consent/nonempty selection; new disclosed value needs renewed consent.,TestConsentAndVersion/TestEmptyAndWithdrawal,PoC
-F-16,Issue link/status,M,256-bit token; digest stored; return raw link only at issuance.,TestRotation,PoC issuance; status pending
-F-17,Revoke/rotate,M,Atomic replacement; one active link; old link returns neutral 404.,TestRevocation/TestRotation/TestConcurrentRotation,PoC
-F-18,Public read,M,Anonymous GET returns only published fields; bad token neutral 404.,TestPublicFiltering/TestRevocation,PoC
+F-09,Create profile,M,First save version 0 creates exactly one profile for owner.,TestPrivateDefaultAndForbiddenField,Integrated PA2
+F-10,Own profile update,M,Only session owner; stale version returns 409.,TestOwnerIsolation/TestConsentAndVersion,Integrated PA2
+F-11,Profile storage,M,Store approved medical fields; public name/blood-type disabled for PA2.,TestPrivateDefaultAndForbiddenField/TestPostgresPersistenceAndRevocation,Implemented five-group snapshot; normalized handlers planned
+F-12,Visibility,M,Private default; forbidden values absent in public response.,TestAllVisibilityCombinations/TestPublicFiltering,Integrated PA2
+F-13,Contact permission,M,Contact made public only after explicit third-party permission confirmation.,TestContactPermission,Integrated PA2 single contact; structured contact model pending
+F-14,Preview,M,Preview uses the same public projection as emergency retrieval.,TestPreviewMatchesAndWithdraw,Integrated PA2
+F-15,Publication consent,M,No publication without explicit consent/nonempty selection; new disclosed value needs renewed consent.,TestConsentAndVersion/TestEmptyAndWithdrawal,Integrated PA2
+F-16,Issue link/status,M,256-bit token; digest stored; return raw link only at issuance.,TestRotation,Integrated PA2 issuance; status pending
+F-17,Revoke/rotate,M,Atomic replacement; one active link; old link returns neutral 404.,TestRevocation/TestRotation/TestConcurrentRotation,Integrated PA2
+F-18,Public read,M,Anonymous GET returns only published fields; bad token neutral 404.,TestPublicFiltering/TestRevocation,Integrated PA2
 F-19,Activity history,S,Owner sees minimal events with no medical values/tokens.,AT-14,Planned
 F-20,Delete account,M,Immediate invalidation; purge primary data within 24h.,AT-11,Planned
-F-21,Health/metrics,S,Liveness JSON; readiness depends on DB; metrics internal only.,AT-12/14,Liveness only
-NFR-01,Owner isolation,M,0 unauthorized private operations in defined A/B suite.,TestOwnerIsolation/TestAnonymousWriteDenied,See test-results and limitations
-NFR-02,Disclosure,M,0 forbidden field values across all 32 five-group visibility combinations.,TestAllVisibilityCombinations,See test-results and limitations
-NFR-03,Session lifetime,M,15-min idle; 8-h absolute; 5-min recent authentication.,TestExpiryAndLogout/TestAbsoluteExpiry,See test-results and limitations
-NFR-04,Transport/browser,M,HTTPS in deployment; HttpOnly/SameSite cookies; CSRF+Origin on mutations; no-store/no-referrer.,TestCSRFAndOrigin/TestPublicFiltering,See test-results and limitations
-NFR-05,Password/token storage,M,"Argon2id m=19MiB,t=2,p=1; random 32-byte token; digest lookup.",TestWrongPassword and source review,See test-results and limitations
-NFR-06,Performance,S,"p95 <=500 ms under 100 concurrent public readers; 1-min warm-up, 5-min measured, 3 runs.",Pending realistic load environment,See test-results and limitations
-NFR-07,Rate limit,M,61st same-IP request within one minute returns 429; login 10/15min/IP.,TestPublicRateLimit,See test-results and limitations
-NFR-08,Retention,M,Primary purge <=24h; audit/backups <=30 days; deletion replay before restore.,Pending controlled-clock DB/backup tests,See test-results and limitations
-NFR-09,Validation/concurrency,M,"Reject unknown fields, oversized payloads; stale update 409; one active identifier.",TestConsentAndVersion/TestConcurrentRotation,See test-results and limitations
-NFR-10,Usability,S,>=90% task completion in 10 consenting adult pilot; report denominators.,Pending participants,See test-results and limitations
-NFR-11,Compatibility,S,QR/NFC same URL; report tested devices and network.,QR rendering implemented; physical testing pending,See test-results and limitations
-NFR-12,Availability/logs,M,Fail unavailable without fallback data; no raw secrets/medical payload in logs.,Source review; deployed proxy-log audit pending,See test-results and limitations
+F-21,Health/metrics,S,Liveness JSON; readiness depends on DB; metrics internal only.,AT-12/14,Liveness/readiness implemented; metrics planned
+NFR-01,Owner isolation,M,0 unauthorized private operations in defined A/B suite.,TestOwnerIsolation/TestAnonymousWriteDenied,Tested for named cases; see boundaries
+NFR-02,Disclosure,M,0 forbidden field values across all 32 five-group visibility combinations.,TestAllVisibilityCombinations,Tested for named cases; see boundaries
+NFR-03,Session lifetime,M,15-min idle; 8-h absolute; 5-min recent authentication.,TestExpiryAndLogout/TestAbsoluteExpiry,Tested for named cases; see boundaries
+NFR-04,Transport/browser,M,HTTPS in deployment; HttpOnly/SameSite cookies; CSRF+Origin on mutations; no-store/no-referrer.,TestCSRFAndOrigin/TestPublicFiltering,Local cookie/CSRF tested; production HTTPS pending
+NFR-05,Password/token storage,M,"Argon2id m=19MiB,t=2,p=1; random 32-byte token; digest lookup.",TestWrongPassword and source review/TestPostgresPersistenceAndRevocation,Tested for named cases; see boundaries
+NFR-06,Performance,S,"p95 <=500 ms under 100 concurrent public readers; 1-min warm-up, 5-min measured, 3 runs.",Pending realistic load environment,Planned; no load result
+NFR-07,Rate limit,M,61st same-IP request within one minute returns 429; login 10/15min/IP.,TestPublicRateLimit,Tested for named cases; see boundaries
+NFR-08,Retention,M,Primary purge <=24h; audit/backups <=30 days; deletion replay before restore.,Pending controlled-clock DB/backup tests,Planned; no purge/restore result
+NFR-09,Validation/concurrency,M,"Reject unknown fields, oversized payloads; stale update 409; one active identifier.",TestConsentAndVersion/TestConcurrentRotation,Tested for named cases; see boundaries
+NFR-10,Usability,S,>=90% task completion in 10 consenting adult pilot; report denominators.,Pending participants,Planned; no user-study result
+NFR-11,Compatibility,S,QR/NFC same URL; report tested devices and network.,QR rendering implemented; physical testing pending,QR PNG and browser URL tested; physical NFC pending
+NFR-12,Availability/logs,M,Fail unavailable without fallback data; no raw secrets/medical payload in logs.,Source review; deployed proxy-log audit pending,Fail-closed public page implemented; proxy log audit pending

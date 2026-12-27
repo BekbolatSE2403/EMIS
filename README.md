@@ -11,7 +11,7 @@ The Next.js owner workspace now calls the Go API through same-origin rewrites. O
 | Frontend | Integrated Next.js/React/TypeScript; owner controls and dynamic emergency page |
 | Backend | Runnable Go API, authorization, session expiry, CSRF/Origin, consent, versions, local QR, revocation |
 | Persistence | Transactional PostgreSQL JSONB snapshot adapter; final normalized schema not yet used by handlers |
-| Local database | PGlite PostgreSQL WASM, disk-backed via loopback socket; native PostgreSQL CI configured |
+| Local database | PGlite PostgreSQL WASM, disk-backed via loopback socket; native PostgreSQL verification pending |
 | Tests | 19 policy tests and 2 database integration tests; logs in docs/pa2 |
 | Remaining | Registration/email/recovery, structured contacts/consent history, audit/deletion jobs, device/load/usability evaluation |
 
@@ -61,7 +61,7 @@ npm run lint
 npm run build
 npm audit --omit=dev
 ```
-Database tests skip when the environment variable is absent. GitHub Actions adds a native PostgreSQL 16 service; configured CI is not evidence of a successful remote run. See [actual integrated evidence](docs/pa2/implementation-evidence.md).
+Database tests skip when the environment variable is absent. The local untracked GitHub Actions file proposes a native PostgreSQL 16 service. It was not uploaded because workflow permission is unavailable; no remote CI result is claimed. See [actual integrated evidence](docs/pa2/implementation-evidence.md).
 
 ## PA2 documents
 

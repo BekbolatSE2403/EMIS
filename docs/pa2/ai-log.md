@@ -4,3 +4,8 @@ Key actual user prompts: “take a look at this assignment what tell me what we 
 No external messages, Moodle submission, supervisor approval, participant research or production deployment is claimed. Human review pending. Tests actually executed are in test-results.txt; planned work stays labelled.
 
 User follow-up: "take control open vs code, write or correct code push it to git hub, also same for backend, tests ... report with evidences screenshots". Codex integrated backend/internal/emis, frontend owner/emergency pages, persistence/tests, local database tooling and CI, and captured actual browser screenshots. Initial database/session and dependency/build failures were corrected and checks rerun. Human teammate authorship or supervisor endorsement is not inferred.
+
+## Final report and verification refresh
+Prompt: "read this and watch our progress and after completing create a report that contains all the requirements from assignment, add evidences, screenshots and so on, and it should be easy to defend".
+Codex read the continuation notes and official brief, inspected merged main 0149735, reran 21 database/policy tests, lint/build and dependency audits, applied compatible development dependency fixes, captured new browser screenshots and prepared the final report/guide. Tools: terminal, Git, Go/npm, browser controls, python-docx, ReportLab and bundled LibreOffice renderer.
+Affected: frontend/package manifests; docs/pa2/*; final submission documents. Team contribution review remains independent of AI generation. Keywords: privacy, consent, owner isolation, traceability, persistence, revocation, reproducibility.

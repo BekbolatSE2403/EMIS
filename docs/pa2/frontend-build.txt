@@ -4,18 +4,18 @@ npm warn Unknown env config "http-proxy". This will stop working in the next maj
 > next build
 
 ▲ Next.js 16.5.3 (Turbopack)
-✓ Running next.config.ts took 48ms
+✓ Running next.config.ts took 205ms
 
   Creating an optimized production build ...
-✓ Compiled successfully in 748ms
+✓ Compiled successfully in 759ms
   Running TypeScript ...
-  Finished TypeScript in 2.3s ...
+  Finished TypeScript in 3.3s ...
   Collecting page data using 6 workers ...
   Generating static pages using 6 workers (0/4) ...
   Generating static pages using 6 workers (1/4) 
   Generating static pages using 6 workers (2/4) 
   Generating static pages using 6 workers (3/4) 
-✓ Generating static pages using 6 workers (4/4) in 191ms
+✓ Generating static pages using 6 workers (4/4) in 456ms
   Finalizing page optimization ...
 
 Route (app)
@@ -26,9 +26,3 @@ Route (app)
 
 ○  (Static)   prerendered as static content
 ƒ  (Dynamic)  server-rendered on demand
-
-npm notice
-npm notice New major version of npm available! 11.19.1 -> 12.2.3
-npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
-npm notice To update run: npm install -g npm@12.2.3
-npm notice

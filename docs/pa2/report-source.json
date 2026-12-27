@@ -1,0 +1,1085 @@
+[
+  [
+    "p",
+    "ASTANA IT UNIVERSITY\nSchool of Software Engineering\nCapstone Project, 2026-2027"
+  ],
+  [
+    "h",
+    "EMIS: PA2 Project Plan, Requirements and Design"
+  ],
+  [
+    "p",
+    "Design and Development of a Privacy-Aware QR/NFC-Based Emergency Medical Information System"
+  ],
+  [
+    "p",
+    "Group SE-2403\nBekbolat Yergaliuly\nOlzhas Omerzak Zhunisbekuly\nShugyla Akhit Zhasulankyzy\nSupervisor: Yespenbetova Dana Altynbekqyzy\n27 December 2026"
+  ],
+  [
+    "p",
+    "Repository: https://github.com/BekbolatSE2403/EMIS\nIntegrated baseline: main 0149735 (PR #23 merged).\nFinal evidence branch: capstone/pa2-final-evidence.\nSubmission snapshot: https://github.com/BekbolatSE2403/EMIS/tree/PA2-2026-12-27"
+  ],
+  [
+    "h",
+    "Project overview and objectives"
+  ],
+  [
+    "p",
+    "An emergency can leave a person unable to explain a severe allergy, health condition or contact. EMIS explores a limited summary that an owner chooses to reveal through a QR/NFC URL. Our Capstone focus is privacy: the server must keep private fields out of anonymous responses and let the owner stop future access."
+  ],
+  [
+    "p",
+    "The intended users are people with disabilities or significant health conditions, profile owners and people helping during an emergency. The owner manages the profile; a helper can only read the approved summary. The team and supervisor need a design that can be tested and explained. The system uses self-reported information and does not verify diagnoses or replace professional care."
+  ],
+  [
+    "p",
+    "PA2 objectives are to specify testable requirements, justify the architecture, plan delivery and demonstrate the risky privacy path. The current thin implementation connects Next.js, Go and disk-backed PostgreSQL WASM. Registration, recovery, account deletion, production deployment and clinical validation remain outside the demonstrated slice."
+  ],
+  [
+    "table",
+    [
+      [
+        "Assessment area",
+        "Where to find evidence"
+      ],
+      [
+        [
+          "Requirements and backlog, 8 points",
+          "Section 1; requirements.csv, backlog.csv and named-test mapping."
+        ],
+        [
+          "Architecture/design, 10 points",
+          "Sections 3-5; context/container/data/sequence views, five ADRs, standards and working slice."
+        ],
+        [
+          "Plan/effort/risks, 12 points",
+          "Sections 2 and 6; risks with cost exposure, priorities, remaining estimates and evaluation protocol."
+        ]
+      ],
+      [
+        145,
+        323
+      ]
+    ]
+  ],
+  [
+    "h",
+    "1. Software requirements specification"
+  ],
+  [
+    "p",
+    "The Go backend draft v1.0 dated 21 December 2026 supplies the baseline F-01 to F-21 identifiers [2]. M means Must for the integrated MVP; S means Should. PA2 uses five selectable groups: allergies, conditions, medications, short warnings and one emergency contact. Name, blood type and account data are excluded from public responses. This narrows the draft disclosure scope; it does not claim clinical validation."
+  ],
+  [
+    "p",
+    "Each requirement has a measurable acceptance criterion and a named automated test or planned acceptance check. Planned AT checks are defined in acceptance-tests.md. They are not completed tests. Earlier diploma FR identifiers remain historical until a formal migration is approved."
+  ],
+  [
+    "table",
+    [
+      [
+        "ID / priority",
+        "Requirement and acceptance",
+        "Evidence / actual status"
+      ],
+      [
+        [
+          "F-01 M",
+          "Registration. Case-insensitive duplicate email is rejected; only password hash stored.",
+          "AT-01\nPlanned"
+        ],
+        [
+          "F-02 S",
+          "Email verification. Expired/reused confirmation token fails; valid token activates once.",
+          "AT-02\nPlanned"
+        ],
+        [
+          "F-03 M",
+          "Login/session. Valid synthetic account obtains independent session; wrong password fails.",
+          "TestWrongPassword/TestCSRFAndOrigin\nIntegrated PA2"
+        ],
+        [
+          "F-04 M",
+          "Logout. Current session fails after logout; other sessions remain independent.",
+          "TestExpiryAndLogout\nIntegrated PA2"
+        ],
+        [
+          "F-05 S",
+          "Own account. GET /me returns only session owner without secrets.",
+          "AT-05\nPlanned"
+        ],
+        [
+          "F-06 M",
+          "Recent authentication. Sensitive publication/link issue requires login within 5 min.",
+          "TestRecentAuthentication\nIntegrated PA2; reauth endpoint pending"
+        ],
+        [
+          "F-07 S",
+          "Password change. Check current password; agreed session/link invalidation policy applied.",
+          "AT-10\nPlanned"
+        ],
+        [
+          "F-08 S",
+          "Recovery. 30-min single-use reset; all sessions and public link invalidated.",
+          "AT-02/10\nPlanned"
+        ],
+        [
+          "F-09 M",
+          "Create profile. First save version 0 creates exactly one profile for owner.",
+          "TestPrivateDefaultAndForbiddenField\nIntegrated PA2"
+        ],
+        [
+          "F-10 M",
+          "Own profile update. Only session owner; stale version returns 409.",
+          "TestOwnerIsolation/TestConsentAndVersion\nIntegrated PA2"
+        ],
+        [
+          "F-11 M",
+          "Profile storage. Store approved medical fields; public name/blood-type disabled for PA2.",
+          "TestPrivateDefaultAndForbiddenField/TestPostgresPersistenceAndRevocation\nImplemented five-group snapshot; normalized handlers planned"
+        ],
+        [
+          "F-12 M",
+          "Visibility. Private default; forbidden values absent in public response.",
+          "TestAllVisibilityCombinations/TestPublicFiltering\nIntegrated PA2"
+        ],
+        [
+          "F-13 M",
+          "Contact permission. Contact made public only after explicit third-party permission confirmation.",
+          "TestContactPermission\nIntegrated PA2 single contact; structured contact model pending"
+        ],
+        [
+          "F-14 M",
+          "Preview. Preview uses the same public projection as emergency retrieval.",
+          "TestPreviewMatchesAndWithdraw\nIntegrated PA2"
+        ],
+        [
+          "F-15 M",
+          "Publication consent. No publication without explicit consent/nonempty selection; new disclosed value needs renewed consent.",
+          "TestConsentAndVersion/TestEmptyAndWithdrawal\nIntegrated PA2"
+        ],
+        [
+          "F-16 M",
+          "Issue link/status. 256-bit token; digest stored; return raw link only at issuance.",
+          "TestRotation\nIntegrated PA2 issuance; status pending"
+        ],
+        [
+          "F-17 M",
+          "Revoke/rotate. Atomic replacement; one active link; old link returns neutral 404.",
+          "TestRevocation/TestRotation/TestConcurrentRotation\nIntegrated PA2"
+        ],
+        [
+          "F-18 M",
+          "Public read. Anonymous GET returns only published fields; bad token neutral 404.",
+          "TestPublicFiltering/TestRevocation\nIntegrated PA2"
+        ],
+        [
+          "F-19 S",
+          "Activity history. Owner sees minimal events with no medical values/tokens.",
+          "AT-14\nPlanned"
+        ],
+        [
+          "F-20 M",
+          "Delete account. Immediate invalidation; purge primary data within 24h.",
+          "AT-11\nPlanned"
+        ],
+        [
+          "F-21 S",
+          "Health/metrics. Liveness JSON; readiness depends on DB; metrics internal only.",
+          "AT-12/14\nLiveness/readiness implemented; metrics planned"
+        ]
+      ],
+      [
+        57,
+        225,
+        186
+      ]
+    ]
+  ],
+  [
+    "h",
+    "1.1 Non-functional requirements"
+  ],
+  [
+    "table",
+    [
+      [
+        "ID / priority",
+        "Measurable acceptance target",
+        "Verification and boundary"
+      ],
+      [
+        [
+          "NFR-01 M",
+          "Owner isolation. 0 unauthorized private operations in defined A/B suite.",
+          "TestOwnerIsolation/TestAnonymousWriteDenied\nTested for named cases; see boundaries"
+        ],
+        [
+          "NFR-02 M",
+          "Disclosure. 0 forbidden field values across all 32 five-group visibility combinations.",
+          "TestAllVisibilityCombinations\nTested for named cases; see boundaries"
+        ],
+        [
+          "NFR-03 M",
+          "Session lifetime. 15-min idle; 8-h absolute; 5-min recent authentication.",
+          "TestExpiryAndLogout/TestAbsoluteExpiry\nTested for named cases; see boundaries"
+        ],
+        [
+          "NFR-04 M",
+          "Transport/browser. HTTPS in deployment; HttpOnly/SameSite cookies; CSRF+Origin on mutations; no-store/no-referrer.",
+          "TestCSRFAndOrigin/TestPublicFiltering\nLocal cookie/CSRF tested; production HTTPS pending"
+        ],
+        [
+          "NFR-05 M",
+          "Password/token storage. Argon2id m=19MiB,t=2,p=1; random 32-byte token; digest lookup.",
+          "TestWrongPassword and source review/TestPostgresPersistenceAndRevocation\nTested for named cases; see boundaries"
+        ],
+        [
+          "NFR-06 S",
+          "Performance. p95 <=500 ms under 100 concurrent public readers; 1-min warm-up, 5-min measured, 3 runs.",
+          "Pending realistic load environment\nPlanned; no load result"
+        ],
+        [
+          "NFR-07 M",
+          "Rate limit. 61st same-IP request within one minute returns 429; login 10/15min/IP.",
+          "TestPublicRateLimit\nTested for named cases; see boundaries"
+        ],
+        [
+          "NFR-08 M",
+          "Retention. Primary purge <=24h; audit/backups <=30 days; deletion replay before restore.",
+          "Pending controlled-clock DB/backup tests\nPlanned; no purge/restore result"
+        ],
+        [
+          "NFR-09 M",
+          "Validation/concurrency. Reject unknown fields, oversized payloads; stale update 409; one active identifier.",
+          "TestConsentAndVersion/TestConcurrentRotation\nTested for named cases; see boundaries"
+        ],
+        [
+          "NFR-10 S",
+          "Usability. >=90% task completion in 10 consenting adult pilot; report denominators.",
+          "Pending participants\nPlanned; no user-study result"
+        ],
+        [
+          "NFR-11 S",
+          "Compatibility. QR/NFC same URL; report tested devices and network.",
+          "QR rendering implemented; physical testing pending\nQR PNG and browser URL tested; physical NFC pending"
+        ],
+        [
+          "NFR-12 M",
+          "Availability/logs. Fail unavailable without fallback data; no raw secrets/medical payload in logs.",
+          "Source review; deployed proxy-log audit pending\nFail-closed public page implemented; proxy log audit pending"
+        ]
+      ],
+      [
+        66,
+        220,
+        182
+      ]
+    ]
+  ],
+  [
+    "p",
+    "Session limits are 15 minutes idle, eight hours absolute and five minutes for recent login. Retention and performance values are engineering targets from the draft or PA2 protocol, not completed legal or load results. Owner identity always comes from the authenticated session. The client cannot select another owner through a JSON field."
+  ],
+  [
+    "h",
+    "1.2 Prioritized backlog and traceability"
+  ],
+  [
+    "p",
+    "The backlog separates original effort estimates from work still estimated to remain. Priority orders the next delivery: complete privacy/account foundations before optional deployment or pilots. Estimates are focused person-hours, not measured teammate time. Named tests below and requirements.csv provide requirement-to-test traceability."
+  ],
+  [
+    "table",
+    [
+      [
+        "Item / linked IDs",
+        "Task and assigned owner",
+        "Priority / remaining hours / status"
+      ],
+      [
+        [
+          "B01\nF-03/04,NFR-03/04",
+          "Auth/session/CSRF PoC\nOlzhas",
+          "Must / 0h\nIntegrated; snapshot session persistence tested"
+        ],
+        [
+          "B02\nF-09/10/12/15",
+          "Profile/filter/consent PoC\nOlzhas",
+          "Must / 2h\nIntegrated subset; consent history pending"
+        ],
+        [
+          "B03\nF-16/17/18",
+          "Identifier/public retrieval\nOlzhas",
+          "Must / 1h\nIntegrated issuance/revocation/public read"
+        ],
+        [
+          "B04\nF-09-18",
+          "Minimal browser integration/QR\nBekbolat",
+          "Must / 0h\nNext.js owner and anonymous pages connected to Go; browser evidence"
+        ],
+        [
+          "B05\nNFR-01/02/09",
+          "Independent test review\nShugyla",
+          "Must / 4h\nAutomation supplied; human review pending"
+        ],
+        [
+          "B06\nF-01/02/08",
+          "Email registration/recovery\nOlzhas",
+          "Must / 10h\nPlanned"
+        ],
+        [
+          "B07\nF-09-20,NFR-08",
+          "PostgreSQL adapter/migrations\nOlzhas",
+          "Must / 12h\nJSONB adapter tested; target DDL constraints tested; normalized handlers pending"
+        ],
+        [
+          "B08\nF-19/20",
+          "Audit/deletion/worker\nOlzhas",
+          "Must / 10h\nPlanned"
+        ],
+        [
+          "B09\nNFR-10/11",
+          "Device/usability pilot\nShugyla",
+          "Should / 6h\nPlanned"
+        ],
+        [
+          "B10\nNFR-06/07",
+          "Load/security regression\nOlzhas + Shugyla",
+          "Should / 5h\nRate-limit test supplied; load pending"
+        ],
+        [
+          "B11\nAll",
+          "SRS/ADRs/standards/risk report\nBekbolat + team",
+          "Must / 3h\nPrepared with AI assistance; review pending"
+        ],
+        [
+          "B12\nAll",
+          "Next.js integration/deployment\nBekbolat",
+          "Should / 4h\nLocal integration complete; production deployment planned"
+        ]
+      ],
+      [
+        95,
+        170,
+        203
+      ]
+    ]
+  ],
+  [
+    "p",
+    "All 33 SRS entries have verification links or explicitly planned checks. A passing policy test verifies its scenario only. For example, private-default fields and 32 visibility masks do not establish legal compliance, safe medical decisions or universal security."
+  ],
+  [
+    "h",
+    "2. Risk register and financial exposure"
+  ],
+  [
+    "p",
+    "Probability is 0-1 and impact is 1 (minor) to 5 (critical). Cost is an estimated one-time consequence in KZT, including possible rework. Expected exposure = probability x cost impact. These are planning assumptions, not supplier quotations, fines or actual expenditure. Risks overlap and should not be added into a spending budget."
+  ],
+  [
+    "table",
+    [
+      [
+        "Risk / owner",
+        "P / I",
+        "Cost KZT",
+        "P x cost KZT",
+        "Response"
+      ],
+      [
+        [
+          "R1 Private data exposed\nOlzhas",
+          "0.3 / 5",
+          "80000",
+          "24000",
+          "Dedicated public DTO, default private, negative tests"
+        ],
+        [
+          "R2 Integration delay\nBekbolat",
+          "0.6 / 4",
+          "15000",
+          "9000",
+          "Integrated path demonstrated; freeze contract and reserve regression time"
+        ],
+        [
+          "R3 Database setup unavailable\nOlzhas",
+          "0.5 / 4",
+          "20000",
+          "10000",
+          "Disk-backed PGlite used after native sandbox block; validate native PG separately"
+        ],
+        [
+          "R4 Third-party email fails/costs\nOlzhas",
+          "0.35 / 3",
+          "10000",
+          "3500",
+          "Local SMTP test sink; cap provider spending"
+        ],
+        [
+          "R5 NFC/phone unavailable\nBekbolat",
+          "0.4 / 3",
+          "8000",
+          "3200",
+          "QR first; borrow hardware, record deferral"
+        ],
+        [
+          "R6 Schedule overrun\nBekbolat",
+          "0.65 / 5",
+          "20000",
+          "13000",
+          "Must/Should backlog; drop monitoring before core security"
+        ],
+        [
+          "R7 Hosting/FX unexpected cost\nOlzhas",
+          "0.3 / 3",
+          "15000",
+          "4500",
+          "Local demo; estimate provider costs before purchase"
+        ],
+        [
+          "R8 Deletion/restore resurrects data\nOlzhas",
+          "0.2 / 5",
+          "100000",
+          "20000",
+          "Offline restore plus deletion ledger replay; no patient deployment"
+        ],
+        [
+          "R9 Missing approval/evidence\nShugyla",
+          "0.4 / 4",
+          "5000",
+          "2000",
+          "Review checklist; supervisor records actual review"
+        ],
+        [
+          "R10 Participant recruitment fails\nShugyla",
+          "0.5 / 2",
+          "5000",
+          "2500",
+          "Use engineering tests now; recruit only with consent"
+        ],
+        [
+          "R11 Vulnerable development dependency\nBekbolat",
+          "0.4 / 4",
+          "10000",
+          "4000",
+          "Review compatible patches; preserve audit output; defer major overrides"
+        ]
+      ],
+      [
+        132,
+        43,
+        53,
+        57,
+        183
+      ]
+    ]
+  ],
+  [
+    "p",
+    "Financial risks include provider fees, hosting/exchange-rate changes, hardware access and rework after a privacy failure. The PA2 cash spending target is zero by using local tools and fictional fixtures; this is not a valuation of student time. The team should verify prices before any future purchase. Review the register at each sprint review and after a failure. Privacy impact remains serious even when its cost estimate is low."
+  ],
+  [
+    "h",
+    "3. Architecture and design"
+  ],
+  [
+    "p",
+    "The target is a modular monolith: one Go application with Auth, Profile, Identifier and Emergency responsibilities. This keeps deployment and transactions manageable for three students. Clean Architecture is the intended dependency direction: transport calls policy, and persistence sits behind an adapter. The PA2 package is deliberately compact; it does not claim a fully separated production Clean Architecture."
+  ],
+  [
+    "p",
+    "The implemented policy code is backend/internal/emis/app.go. postgres.go wraps requests in a durable transaction. Next.js provides the owner workspace, anonymous page and same-origin proxy. The browser is untrusted: hiding a field in React is insufficient, so the Go public projection selects allowed values before serializing the response."
+  ],
+  [
+    "image",
+    [
+      "docs/pa2/figures/context.png",
+      "Figure 1. C4-style system context. Email is future scope.",
+      270
+    ]
+  ],
+  [
+    "image",
+    [
+      "docs/pa2/figures/containers.png",
+      "Figure 2. C4-style containers and current persistence boundary. Dashed box is target scope.",
+      360
+    ]
+  ],
+  [
+    "h",
+    "3.1 Component interfaces and data flow"
+  ],
+  [
+    "table",
+    [
+      [
+        "Interface / route",
+        "Purpose and security boundary"
+      ],
+      [
+        [
+          "POST /api/v1/auth/login; /auth/logout",
+          "Synthetic account login creates a random session; logout invalidates the current session. Origin and CSRF checks apply as appropriate."
+        ],
+        [
+          "GET/PUT /api/v1/me/profile",
+          "Session owner only. First version 0 saves; stale version returns 409. Unknown or client owner fields rejected."
+        ],
+        [
+          "POST /me/profile/preview; /publication",
+          "Preview uses the same projection. Publication requires consent, selected data and recent login."
+        ],
+        [
+          "DELETE /me/profile/publication",
+          "Withdraw publication and invalidate public identifiers."
+        ],
+        [
+          "POST/DELETE /me/identifiers",
+          "Create/replace or revoke. Replacement invalidates the previous digest; raw URL returned at issuance."
+        ],
+        [
+          "GET /public/profiles/{token}",
+          "Anonymous selected summary or neutral 404. No private values or owner account information."
+        ],
+        [
+          "GET /qr?t=...",
+          "Generate a QR PNG locally from the emergency URL; no external QR service."
+        ],
+        [
+          "GET /health/live; /health/ready",
+          "Liveness is process status; readiness checks database availability."
+        ]
+      ],
+      [
+        205,
+        263
+      ]
+    ]
+  ],
+  [
+    "p",
+    "Routes beginning /me, /public or /health above are relative to /api/v1. The draft includes additional account and identifier-status routes that are still planned. QR generation is served by Go in this slice; the draft proposed frontend generation. Both encode a URL rather than putting medical data on the card."
+  ],
+  [
+    "h",
+    "3.2 Data design and actual storage"
+  ],
+  [
+    "p",
+    "The current API uses one emis_pa2_state JSONB record holding profiles, password hashes, session/CSRF digests and identifier digests. Each request begins a transaction, obtains an advisory transaction lock, loads state, checks policy, saves and commits before sending a successful response. This is a durable vertical slice, not the final normalized repository design. Serializing requests limits throughput."
+  ],
+  [
+    "p",
+    "The target schema has nine tables: users, sessions, account_tokens, medical_profiles, medical_entries, emergency_contacts, public_identifiers, audit_events and deletion_jobs. Its DDL was executed separately. Tests confirmed case-insensitive email uniqueness and one active identifier per profile. Runtime handlers do not yet use these nine tables."
+  ],
+  [
+    "image",
+    [
+      "docs/pa2/figures/data-model.png",
+      "Figure 3. Target ER model. Audit/deletion use bounded logical references; normalized handlers are planned.",
+      430
+    ]
+  ],
+  [
+    "image",
+    [
+      "docs/pa2/figures/sequence.png",
+      "Figure 4. UML-style publication/read/revocation sequence. Responses follow persistence commit.",
+      405
+    ]
+  ],
+  [
+    "h",
+    "3.3 Architecture decision records"
+  ],
+  [
+    "table",
+    [
+      [
+        "ADR",
+        "Decision and alternatives",
+        "Consequence / trade-off"
+      ],
+      [
+        [
+          "01 Modular monolith",
+          "One Go release. Alternatives: unstructured monolith or microservices.",
+          "Simple transactions/deployment; modules cannot scale or release independently. Production package separation remains work."
+        ],
+        [
+          "02 Stateful sessions",
+          "Random server session cookie. Alternative: JWT access/refresh design.",
+          "Immediate invalidation is direct, but every request needs session state. HttpOnly/SameSite plus CSRF/Origin are required; HTTPS for Secure cookies."
+        ],
+        [
+          "03 Minimal public data",
+          "Allow only selected five-group values. Alternative: expose all optional draft fields.",
+          "Reduces disclosure. It may reduce identification usefulness; clinical appropriateness has not been validated."
+        ],
+        [
+          "04 Link and consent lifecycle",
+          "One active digest; replacement/revoke; renewed consent for newly disclosed values. Alternative: many permanent cards.",
+          "Lost links can be invalidated, but copies cannot be recalled. Versioned consent history and dedicated reauthentication remain pending."
+        ],
+        [
+          "05 Temporary durable adapter",
+          "Transactional JSONB snapshot, local PGlite. Alternative: implement all normalized repositories first.",
+          "Demonstrates persistence quickly. Single-session local behavior and serialized work cannot prove native PostgreSQL concurrency or scale."
+        ]
+      ],
+      [
+        60,
+        207,
+        201
+      ]
+    ]
+  ],
+  [
+    "p",
+    "Go follows Olzhas's current implementation direction and provides a small HTTP service with typed code and standard testing/race tools. Java/Spring would reuse the earlier proposal, while Node could share the frontend language; neither is needed for this current slice. This is a team/workflow choice, not a measured claim that Go is always faster. Five detailed ADRs are retained in decisions.md."
+  ],
+  [
+    "h",
+    "4. Standards and national applicability"
+  ],
+  [
+    "p",
+    "The mapping applies the requested editions as guidance. Official summaries were consulted; no purchased clause-level audit or certification is claimed [3-4]."
+  ],
+  [
+    "table",
+    [
+      [
+        "Guidance / concern",
+        "Selected mapping",
+        "Verification status"
+      ],
+      [
+        [
+          "ISO/IEC/IEEE 29148:2018",
+          "F/NFR IDs, scope, priorities and measurable acceptance in Section 1; backlog and test mapping.",
+          "Items are reviewable. Team completeness/consistency sign-off remains pending."
+        ],
+        [
+          "ISO/IEC/IEEE 42010:2022",
+          "Owner privacy, helper access and developer reproducibility concerns map to Figures 1-4 and ADRs.",
+          "Current and target views are distinguished; a full conformity audit is not claimed."
+        ],
+        [
+          "Kazakhstan personal-data requirements",
+          "Candidate law: On Personal Data and their Protection, No. 94-V. F-12/15/20 and NFR-04/08 concern disclosure, consent, protection and retention.",
+          "Supervisor must establish applicable national/medical-data duties and document discussion. Not completed."
+        ],
+        [
+          "Real-data gate",
+          "Confirm consent, third-party contact permission, lawful processing, hosting/transfer and retention duties before collecting real records.",
+          "Demonstration uses fictional data only. No legal-compliance approval or clinical readiness is asserted."
+        ]
+      ],
+      [
+        118,
+        194,
+        156
+      ]
+    ]
+  ],
+  [
+    "p",
+    "The official Adilet link was checked but returned a JavaScript shell, so no article-level legal conclusion is made [5]. The draft 24-hour/30-day targets do not establish statutory retention. The missing supervisor discussion is an external evidence gap; it cannot be replaced with an assumed signature."
+  ],
+  [
+    "h",
+    "5. Proof of concept, implementation and tests"
+  ],
+  [
+    "p",
+    "The riskiest component is the consistent separation between owner data and public disclosure during save, consent, publication and link changes. The initial independent experiment is preserved under pa2-poc. The current implementation has moved into backend and frontend; it is a working end-to-end slice, rather than a report-only design."
+  ],
+  [
+    "p",
+    "Passwords use Argon2id with 19 MiB memory, two iterations and one lane. Session and identifier tokens contain 32 random bytes. Session, CSRF and link lookups use digests; the persisted-state test rejects raw credentials. CSRF/Origin checks, private defaults, version checks and neutral unavailable responses support the privacy boundary. These are established library uses, not new cryptographic algorithms."
+  ],
+  [
+    "p",
+    "The current local database is PGlite 0.6.4 with socket 0.3.5, using disk persistence. PGlite packages PostgreSQL as WebAssembly and supports filesystem persistence [6]. Native PostgreSQL could not run in the sandbox because shared-memory allocation was denied. Test and demonstration processes are separate. PGlite multiplexing does not demonstrate native multi-connection behavior."
+  ],
+  [
+    "table",
+    [
+      [
+        "Check",
+        "Actual result"
+      ],
+      [
+        [
+          "Backend race-enabled suite",
+          "21 passed, 0 failed, 0 skipped; 19 policy and 2 database tests. Final log records 12.081 seconds for the tested package."
+        ],
+        [
+          "Static/backend check",
+          "go vet ./... completed with no diagnostics."
+        ],
+        [
+          "Frontend",
+          "npm run lint and npm run build passed; TypeScript validation completed; Next.js 16.5.3."
+        ],
+        [
+          "Runtime dependency audit",
+          "0 reported vulnerabilities after fixes."
+        ],
+        [
+          "Full dependency audit",
+          "7 moderate development-package findings; 0 high/critical. Remaining root advisory: minimatch in TypeScript ESLint."
+        ],
+        [
+          "Browser integration",
+          "Sign in, save, preview, publish, QR, public read and revoke verified. Private medication marker had 0 rendered matches on public page."
+        ]
+      ],
+      [
+        145,
+        323
+      ]
+    ]
+  ],
+  [
+    "p",
+    "Verification environment: go version go1.27.5 darwin/amd64; Node v24.22.1; npm 11.19.1. Backend tests used a separate disk-backed PGlite process on loopback port 55433. Logs and verification-manifest.json are included. The workflow file exists locally but was not uploaded because the token lacks workflow permission. No remote CI result is claimed."
+  ],
+  [
+    "h",
+    "5.1 Complete named-test mapping"
+  ],
+  [
+    "table",
+    [
+      [
+        "Test name (Test prefix)",
+        "Linked requirements",
+        "Demonstrated scenario"
+      ],
+      [
+        [
+          "PublicFiltering",
+          "F-12/18, NFR-02",
+          "Only selected values returned"
+        ],
+        [
+          "OwnerIsolation",
+          "F-10, NFR-01",
+          "A/B owners cannot read or modify each other"
+        ],
+        [
+          "AnonymousWriteDenied",
+          "F-10, NFR-01",
+          "Anonymous mutation denied"
+        ],
+        [
+          "CSRFAndOrigin",
+          "F-03, NFR-04",
+          "Missing/wrong CSRF or origin denied"
+        ],
+        [
+          "Revocation",
+          "F-17/18",
+          "Revoked URL unavailable"
+        ],
+        [
+          "Rotation",
+          "F-16/17",
+          "New link active; old link invalid"
+        ],
+        [
+          "ConsentAndVersion",
+          "F-10/15",
+          "Consent and stale-version checks"
+        ],
+        [
+          "EmptyAndWithdrawal",
+          "F-15/18",
+          "Empty selection/withdrawal prevents exposure"
+        ],
+        [
+          "ExpiryAndLogout",
+          "F-04, NFR-03",
+          "Idle expiry and logout denied"
+        ],
+        [
+          "AbsoluteExpiry",
+          "NFR-03",
+          "Absolute session lifetime enforced"
+        ],
+        [
+          "AllVisibilityCombinations",
+          "F-12, NFR-02",
+          "All 32 masks of five field groups"
+        ],
+        [
+          "ConcurrentRotation",
+          "F-17, NFR-09",
+          "Concurrent policy calls leave one active link"
+        ],
+        [
+          "PublicRateLimit",
+          "NFR-07",
+          "61st same-key request rate limited"
+        ],
+        [
+          "PrivateDefaultAndForbiddenField",
+          "F-09/11/12",
+          "Private default and forbidden fields"
+        ],
+        [
+          "QRImage",
+          "F-16, NFR-11",
+          "Local QR endpoint returns PNG"
+        ],
+        [
+          "WrongPassword",
+          "F-03, NFR-05",
+          "Wrong password rejected"
+        ],
+        [
+          "RecentAuthentication",
+          "F-06, NFR-03",
+          "Sensitive action requires recent login"
+        ],
+        [
+          "PreviewMatchesAndWithdraw",
+          "F-14/15",
+          "Preview projection matches and withdrawal works"
+        ],
+        [
+          "ContactPermission",
+          "F-13",
+          "Public contact requires permission"
+        ],
+        [
+          "PostgresPersistenceAndRevocation",
+          "F-11/17, NFR-05",
+          "New app reloads profile/session; revocation persists; raw secrets absent"
+        ],
+        [
+          "TargetSchemaConstraints",
+          "F-01/16/17 design",
+          "Target DDL executed; email and active-link uniqueness"
+        ]
+      ],
+      [
+        187,
+        95,
+        186
+      ]
+    ]
+  ],
+  [
+    "p",
+    "Automated handler tests use httptest; the browser check separately exercises real HTTP through Next.js. Concurrent policy tests and race detection do not prove native PostgreSQL distributed locking. No physical QR scanning, NFC writing, human usability, load target or backup restore result is claimed."
+  ],
+  [
+    "h",
+    "5.2 Working software evidence"
+  ],
+  [
+    "p",
+    "The screenshots below are authentic captures from the local application using fictional fixtures. Full-resolution files are included under evidence/. The captured emergency links were revoked after testing. The public view is a separate anonymous route and never substitutes demonstration or stale medical data when access fails."
+  ],
+  [
+    "image",
+    [
+      "docs/pa2/evidence/07-owner-fields.jpg",
+      "Figure 5. Owner view: allergy selected as public; medication remains private. Capture from the current browser run.",
+      460
+    ]
+  ],
+  [
+    "image",
+    [
+      "docs/pa2/evidence/08-qr-controls.jpg",
+      "Figure 6. Publication controls and locally generated QR. QR/NFC share a URL; NFC writing is not demonstrated.",
+      460
+    ]
+  ],
+  [
+    "image",
+    [
+      "docs/pa2/evidence/09-public-current.jpg",
+      "Figure 7. Anonymous emergency page shows the selected allergy and excludes the private medication.",
+      310
+    ]
+  ],
+  [
+    "image",
+    [
+      "docs/pa2/evidence/10-revoked-current.jpg",
+      "Figure 8. The same emergency URL after revocation shows information unavailable.",
+      310
+    ]
+  ],
+  [
+    "h",
+    "5.3 Remaining implementation boundaries"
+  ],
+  [
+    "p",
+    "The seeded synthetic accounts do not implement registration, email verification, password change or recovery. Structured contacts, immutable consent history, owner activity history, deletion/backup workers and normalized repositories remain planned. Medical values are plaintext in the local database; production TLS and encryption at rest have not been demonstrated. Loopback HTTP cookies are not Secure until HTTPS is used."
+  ],
+  [
+    "p",
+    "Rate limits are per-process and currently use the proxy connection address, so local UI clients share a bucket. Trusted-proxy client identification is pending. A card holder is not a verified responder. Revocation stops later server reads, but cannot delete information somebody already copied. No hospital integration, offline medical cache, production deployment or clinical validation is included."
+  ],
+  [
+    "h",
+    "6. Project plan and evaluation protocol"
+  ],
+  [
+    "p",
+    "The three named roles are assigned responsibilities, not proof of human authorship of AI-assisted changes. Bekbolat leads frontend/integration, Olzhas leads backend/persistence, and Shugyla leads UI/UX and QA. Each person should independently reproduce and explain their claimed work."
+  ],
+  [
+    "table",
+    [
+      [
+        "Sprint / dependency",
+        "Output and remaining effort",
+        "Lead / exit check"
+      ],
+      [
+        [
+          "PA2 close, tonight",
+          "Review report, links, demo and evidence; final package/tag. 3h planning estimate across team.",
+          "All; package opens and evidence links match."
+        ],
+        [
+          "Sprint A, next 5 working days",
+          "Normalized repositories 12h; registration/email/recovery 10h; consent/status refinements 3h; independent review 4h. Total 29h.",
+          "Olzhas; account/lifecycle/database acceptance checks pass."
+        ],
+        [
+          "Sprint B, after A, next 5 working days",
+          "Audit/deletion worker 10h; deployment/trusted proxy 4h; realistic load/regression 5h. Total 19h.",
+          "Olzhas/Bekbolat with Shugyla; purge/replay and regression gates pass."
+        ],
+        [
+          "Sprint C, after A/B, next 5 working days",
+          "Consenting user/device pilot 6h; evidence findings feed the final report.",
+          "Shugyla; report completion denominators and tested devices."
+        ]
+      ],
+      [
+        125,
+        226,
+        117
+      ]
+    ]
+  ],
+  [
+    "p",
+    "Remaining backlog estimate is 57 person-hours, including PA2 review; reserve 25% contingency, approximately 14h, giving 71h. Availability has not been quantified. Fifteen working days require about 4.7 team-hours per day including reserve (about 1.6h per person if evenly split). This is a feasibility assumption for team confirmation, not a promised calendar commitment. Prioritize account/persistence and deletion protections if capacity falls; defer optional deployment/device polish."
+  ],
+  [
+    "p",
+    "Course milestones: Week 3 SRS/risk submission (not evidenced here); Week 4 PA2 design review; Week 5 normalized prototype; Week 6 integration; Weeks 7-8 evaluation; Weeks 9-10 final package. The confirmed immediate dates are submission 27 December 23:59 and defence 28 December 15:00 Astana time."
+  ],
+  [
+    "table",
+    [
+      [
+        "Metric",
+        "Protocol fixed before execution",
+        "Status / acceptance"
+      ],
+      [
+        [
+          "Privacy/authorization",
+          "Use versioned synthetic fixtures and A/B accounts; record forbidden values and unauthorized successes with denominators.",
+          "Current 21-test suite passes only its named scenarios."
+        ],
+        [
+          "Persistence",
+          "Fresh application instance must recover owner/session state and respect a previous revocation. Execute target DDL constraints separately.",
+          "Current PGlite integration tests pass; native PostgreSQL pending."
+        ],
+        [
+          "Performance",
+          "1,000 synthetic profiles, seed 20261227; 100 readers; 1-min warm-up, 5-min measurement, 3 runs; record environment and rate-limit key strategy.",
+          "Planned p95 <=500ms; errors and 429 separate. No measured result."
+        ],
+        [
+          "Usability/device",
+          "10 consenting adults; publish/open/revoke tasks; record assistance, denominators and phone/network/QR/NFC setup.",
+          "Planned >=90% task completion. No participants or physical NFC results."
+        ],
+        [
+          "Baseline comparison",
+          "Freeze the historical static prototype and current source commit. Compare implemented controls and task steps; use identical synthetic fixture for future UI study.",
+          "Prior prototype is a functional baseline, not a clinical or performance benchmark."
+        ]
+      ],
+      [
+        103,
+        244,
+        121
+      ]
+    ]
+  ],
+  [
+    "p",
+    "Reproduction: follow root README for three processes (database, Go API and frontend). Use a separate disposable database for integration tests. Run go test -race -count=1 -v ./..., go vet ./..., npm run lint, npm run build and both dependency audits. Do not run integration tests against the live demonstration database."
+  ],
+  [
+    "h",
+    "7. References, licences and AI use"
+  ],
+  [
+    "p",
+    "[1] Astana IT University, PA2_Capstone.docx, supplied assessment brief, 2026-2027."
+  ],
+  [
+    "p",
+    "[2] EMIS_Backend_TZ_v1.0(2).docx, supplied draft v1.0, 21 December 2026; team approval fields unfilled."
+  ],
+  [
+    "p",
+    "[3] ISO/IEC/IEEE 29148:2018, official summary. https://www.iso.org/standard/72089.html"
+  ],
+  [
+    "p",
+    "[4] ISO/IEC/IEEE 42010:2022, official summary. https://www.iso.org/standard/74393.html"
+  ],
+  [
+    "p",
+    "[5] Adilet candidate personal-data law source. https://adilet.zan.kz/eng/docs/Z1300000094 ; retrieval returned a JavaScript shell."
+  ],
+  [
+    "p",
+    "[6] Electric, What is PGlite. https://pglite.dev/docs/about ; PostgreSQL WASM and persistence description."
+  ],
+  [
+    "p",
+    "[7] Source and merged history. https://github.com/BekbolatSE2403/EMIS/pull/23 ; https://github.com/BekbolatSE2403/EMIS/pull/22"
+  ],
+  [
+    "p",
+    "[8] Task board. https://emergency-medical-system.youtrack.cloud/projects/EMIS/agiles/204-1/current ; current issue state/access not verified."
+  ],
+  [
+    "p",
+    "[9] Dependency manifests, lockfiles and original notices. backend/go.mod, backend/go.sum, frontend/package-lock.json, tools/local-db/package-lock.json and docs/pa2/third-party-notices.md."
+  ],
+  [
+    "p",
+    "External web summaries checked 27 December 2026. No external dataset or real patient record is used. Third-party code uses its original licences; the inventory identifies exact installed direct versions. Dependencies retain their original notices. No licence for the team's own code is assumed."
+  ],
+  [
+    "p",
+    "AI Use Statement: OpenAI ChatGPT/Codex assisted with requirements analysis, architecture records, implementation, tests, dependency review, screenshots, report production and defence notes. Affected work includes backend/internal/emis, frontend owner/emergency pages, docs/pa2 and local tooling. Key prompts and purposes are in docs/pa2/ai-log.md. Team names identify responsibilities; human contribution and understanding must be verified independently. Actual failures were corrected and final execution logs retained. No interview, supervisor endorsement or CI success was fabricated."
+  ],
+  [
+    "p",
+    "Submission: upload the final report and PA2 package through the official Moodle activity before the instructor deadline. Include the repository/tag link. The official brief does not prescribe a Git tag name or require slides; PA2-2026-12-27 is our reproducibility label. Do not treat this report as evidence that Moodle submission has occurred."
+  ]
+]
