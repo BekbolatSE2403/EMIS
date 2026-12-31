@@ -3,13 +3,19 @@ package main
 import (
 	"log"
 
+	"github.com/BekbolatSE2403/EMIS/backend/internal/platform/config"
 	"github.com/BekbolatSE2403/EMIS/backend/internal/platform/httpserver"
 )
 
 func main() {
-	server := httpserver.New("127.0.0.1:8080")
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("invalid configuration: %v", err)
+	}
 
-	log.Println("EMIS Backend started on port 8080")
+	server := httpserver.New(cfg.HTTPAddr)
+
+	log.Printf("EMIS Backend starting on %s (%s)", cfg.HTTPAddr, cfg.AppEnv)
 
 	if err := server.Start(); err != nil {
 		log.Fatal(err)
